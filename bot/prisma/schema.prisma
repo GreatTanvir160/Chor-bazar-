@@ -1,0 +1,463 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+  schemas   = ["public", "store"]
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  name                String
+  email               String               @unique
+  passwordHash        String?
+  role                Role                 @default(CUSTOMER)
+  status              UserStatus           @default(ACTIVE)
+  emailVerified       Boolean              @default(false)
+  image               String?
+  balance             Float                @default(0.00)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  accounts            Account[]
+  passwordResetTokens PasswordResetToken[]
+  sessions            Session[]
+  verificationTokens  VerificationToken[]
+  creditTransactions  CreditTransaction[]
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+  @@schema("public")
+}
+
+model Account {
+  id                String    @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  username          String?
+  discriminator     String?
+  email             String?
+  avatar            String?
+  accessToken       String?
+  refreshToken      String?
+  expiresAt         DateTime?
+  scope             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@schema("public")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  ipAddress    String?
+  userAgent    String?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionToken])
+  @@schema("public")
+}
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@schema("public")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@schema("public")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  color     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+
+  @@schema("public")
+}
+
+model Group {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@schema("public")
+}
+
+model Product {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  desc          String
+  price         Float
+  originalPrice Float?
+  image         String?
+  tag           String?
+  rating        Float     @default(5.0)
+  reviews       Int       @default(0)
+  stock         Int       @default(10)
+  isFeatured    Boolean   @default(false)
+  isTrending    Boolean   @default(false)
+  details       Json?
+  categoryId    String?
+  groupId       String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  category      Category? @relation(fields: [categoryId], references: [id])
+  group         Group?    @relation(fields: [groupId], references: [id])
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([groupId])
+  @@schema("public")
+}
+
+model StoreCustomer {
+  id           String             @id @default(cuid())
+  userId       String?            @unique
+  name         String
+  email        String
+  phone        String?
+  status       String             @default("ACTIVE")
+  xp           Int                @default(0)
+  level        Int                @default(0)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  tickets      DiscordTicket[]
+  orders       StoreOrder[]
+  replacements StoreReplacement[]
+  reviews      StoreReview[]
+
+  @@index([email])
+  @@index([createdAt])
+  @@schema("store")
+}
+
+model StoreReview {
+  id         String            @id @default(cuid())
+  productId  String
+  customerId String
+  orderId    String
+  rating     Int
+  title      String?
+  body       String
+  status     StoreReviewStatus @default(PENDING)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  customer   StoreCustomer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, customerId, orderId])
+  @@index([productId, status, createdAt])
+  @@index([customerId])
+  @@schema("store")
+}
+
+model StoreOrder {
+  id            String                    @id @default(cuid())
+  orderNumber   String                    @unique
+  invoiceId     String                    @unique
+  customerId    String
+  status        StoreOrderStatus          @default(PENDING)
+  subtotal      Float
+  discount      Float                     @default(0)
+  tax           Float                     @default(0)
+  fees          Float                     @default(0)
+  total         Float
+  currency      String                    @default("EUR")
+  xpAwarded     Int                       @default(0)
+  xpAwardedAt   DateTime?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  invoice       StoreInvoice?
+  customer      StoreCustomer             @relation(fields: [customerId], references: [id])
+  items         StoreOrderItem[]
+  statusHistory StoreOrderStatusHistory[]
+  payments      StorePayment[]
+  replacements  StoreReplacement[]
+
+  @@index([customerId])
+  @@index([createdAt])
+  @@index([status])
+  @@index([invoiceId])
+  @@schema("store")
+}
+
+model StoreOrderItem {
+  id           String     @id @default(cuid())
+  orderId      String
+  productId    String
+  variantId    String?
+  productName  String
+  variantName  String?
+  quantity     Int
+  unitPrice    Float
+  discount     Float      @default(0)
+  lineTotal    Float
+  deliverables Json?
+  order        StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([productId])
+  @@schema("store")
+}
+
+model StorePayment {
+  id                String             @id @default(cuid())
+  orderId           String
+  method            String
+  provider          String?
+  providerPaymentId String?            @unique
+  transactionId     String?
+  amount            Float
+  currency          String             @default("EUR")
+  status            StorePaymentStatus @default(PENDING)
+  expectedAmountLtc Float?
+  receivedAmountLtc Float?
+  paymentAddress    String?
+  paymentUrl        String?
+  confirmations     Int                @default(0)
+  expiresAt         DateTime?
+  detectedAt        DateTime?
+  confirmedAt       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  order             StoreOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([transactionId])
+  @@index([status])
+  @@index([provider, providerPaymentId])
+  @@index([paymentAddress])
+  @@schema("store")
+}
+
+model StoreInvoice {
+  id          String     @id @default(cuid())
+  invoiceId   String     @unique
+  accessToken String     @unique @default(cuid())
+  orderId     String     @unique
+  customerId  String
+  subtotal    Float
+  discount    Float      @default(0)
+  tax         Float      @default(0)
+  fees        Float      @default(0)
+  total       Float
+  currency    String     @default("EUR")
+  createdAt   DateTime   @default(now())
+  order       StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([createdAt])
+  @@schema("store")
+}
+
+model StoreOrderStatusHistory {
+  id        String            @id @default(cuid())
+  orderId   String
+  previous  StoreOrderStatus?
+  next      StoreOrderStatus
+  changedBy String
+  createdAt DateTime          @default(now())
+  order     StoreOrder        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@schema("store")
+}
+
+model StoreInvoiceSequence {
+  id        Int      @id
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@schema("store")
+}
+
+model StoreReplacement {
+  id           String                 @id @default(cuid())
+  orderId      String
+  orderItemId  String
+  customerId   String
+  ticketId     String?
+  status       StoreReplacementStatus @default(PENDING)
+  reason       String?
+  resolvedBy   String?
+  deliverables Json?
+  createdAt    DateTime               @default(now())
+  resolvedAt   DateTime?
+  customer     StoreCustomer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  order        StoreOrder             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, orderItemId])
+  @@index([customerId])
+  @@index([status])
+  @@schema("store")
+}
+
+model DiscordTicket {
+  id            String              @id @default(cuid())
+  channelId     String              @unique
+  customerId    String?
+  discordUserId String
+  type          DiscordTicketType
+  status        DiscordTicketStatus @default(OPEN)
+  claimedBy     String?
+  invoiceId     String?
+  createdAt     DateTime            @default(now())
+  closedAt      DateTime?
+  customer      StoreCustomer?      @relation(fields: [customerId], references: [id])
+
+  @@index([discordUserId])
+  @@index([status])
+  @@index([type])
+  @@schema("store")
+}
+
+model DiscordEvent {
+  id               String    @id @default(cuid())
+  eventType        String
+  entityId         String
+  discordMessageId String?
+  status           String    @default("PENDING")
+  error            String?
+  createdAt        DateTime  @default(now())
+  processedAt      DateTime?
+
+  @@unique([eventType, entityId])
+  @@index([status])
+  @@schema("store")
+}
+
+model DiscordPanelMessage {
+  id        String   @id @default(cuid())
+  channelId String
+  messageId String
+  panelType String
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, panelType])
+  @@schema("store")
+}
+
+model CreditTransaction {
+  id              String   @id @default(cuid())
+  userId          String
+  amount          Float
+  reason          String
+  grantedBy       String
+  previousBalance Float
+  newBalance      Float
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@schema("public")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+
+  @@schema("public")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+
+  @@schema("public")
+}
+
+enum StoreOrderStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  CANCELLED
+  REFUNDED
+
+  @@schema("store")
+}
+
+enum StorePaymentStatus {
+  PENDING
+  DETECTED
+  CONFIRMING
+  PAID
+  UNDERPAID
+  OVERPAID
+  EXPIRED
+  FAILED
+  REFUNDED
+
+  @@schema("store")
+}
+
+enum StoreReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@schema("store")
+}
+
+enum StoreReplacementStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DELIVERED
+
+  @@schema("store")
+}
+
+enum DiscordTicketType {
+  SUPPORT
+  PURCHASE
+  REPLACE
+
+  @@schema("store")
+}
+
+enum DiscordTicketStatus {
+  OPEN
+  CLOSED
+
+  @@schema("store")
+}

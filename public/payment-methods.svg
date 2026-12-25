@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="180" viewBox="0 0 720 180" role="img" aria-labelledby="title desc">
+  <title id="title">Accepted payment methods</title>
+  <desc id="desc">bKash, Nagad, Binance, Litecoin and Bitcoin</desc>
+  <text x="0" y="26" fill="#777985" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3">WE ACCEPT</text>
+  <g transform="translate(0 62)">
+    <path d="M5 31 27 7l18 3-12 13 12 10-20 13 7-17z" fill="#e2136e"/>
+    <text x="60" y="42" fill="#f4f4f5" font-family="Arial, sans-serif" font-size="25" font-weight="700">bKash</text>
+  </g>
+  <g transform="translate(184 62)">
+    <path d="M28 7c15 0 24 10 24 23 0 13-10 24-24 24S4 44 4 30C4 17 14 7 28 7Zm0 10c-8 0-13 5-13 13s5 14 13 14c5 0 8-2 11-6l-7-6 9-9c-3-4-7-6-13-6Z" fill="#f15b2a"/>
+    <text x="60" y="42" fill="#f4f4f5" font-family="Arial, sans-serif" font-size="25" font-weight="700">Nagad</text>
+  </g>
+  <g transform="translate(366 62)">
+    <g fill="#f3ba2f" transform="translate(5 10)"><path d="m22 0 8 8-8 8-8-8zM8 14l8 8-8 8-8-8zM36 14l8 8-8 8-8-8zM22 28l8 8-8 8-8-8zM22 14l8 8-8 8-8-8z"/></g>
+    <text x="60" y="42" fill="#f3ba2f" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="1">BINANCE</text>
+  </g>
+  <g transform="translate(0 120)">
+    <circle cx="23" cy="21" r="21" fill="#345d9d"/>
+    <text x="23" y="31" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" font-style="italic">Ł</text>
+    <text x="54" y="29" fill="#7897c5" font-family="Arial, sans-serif" font-size="23" font-weight="700">Litecoin</text>
+  </g>
+  <g transform="translate(184 120)">
+    <circle cx="23" cy="21" r="21" fill="#f7931e"/>
+    <text x="23" y="31" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700">₿</text>
+    <text x="54" y="29" fill="#f7931e" font-family="Arial, sans-serif" font-size="23" font-weight="700">Bitcoin</text>
+  </g>
+</svg>

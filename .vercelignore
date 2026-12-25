@@ -1,0 +1,6 @@
+.env*
+bot/
+cloudflared.exe
+node_modules/
+.next/
+*.tsbuildinfo
